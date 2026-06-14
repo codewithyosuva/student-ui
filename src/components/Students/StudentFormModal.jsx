@@ -1,19 +1,19 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import React from "react";
 import { useState } from "react";
+import api from "../../lib";
+import { PiSpinner } from "react-icons/pi";
+import { Button, Form } from "antd";
+import FormItem from "antd/es/form/FormItem";
+import { Input } from "antd";
 
-const departments = [
-  "Computer Science",
-  "Information Technology",
-  "Mechanical",
-  "Civil",
-  "Electronics",
-  "Electrical",
-];
+const departments = ["CSE", "IT", "MECH", "ECE", "CIVIl"];
 
-const years = ["1st Year", "2nd Year", "3rd Year", "4th Year"];
+const years = [1, 2, 3, 4, 5];
 
 export default function StudentFormModal({ onClose }) {
+  const queryClient = useQueryClient();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -22,19 +22,29 @@ export default function StudentFormModal({ onClose }) {
     year: "",
   });
 
-  const createStudent = async () => {
-    const response = await axios.post(
-      "http://localhost:3000/students/create",
-      formData,
-    );
-    console.log(response);
-  };
+  // const createStudent = async () => {
+  //   const response = await axios.post(
+  //     "http://localhost:3000/students/create",
+  //     formData,
+  //   );
+  //   console.log(response);
+  // };
+
+  const mutate = useMutation({
+    mutationFn: async () => {
+      return await api.post("/students/create", formData);
+    },
+  });
 
   const handleChange = (e) => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value,
     });
+  };
+
+  const handleFormSubmit = (values) => {
+    console.log(values);
   };
 
   return (
@@ -52,7 +62,7 @@ export default function StudentFormModal({ onClose }) {
           <div className="bg-white p-6 rounded-xl border border-blue-100">
             <h2 className="text-xl font-semibold mb-6">Add Student</h2>
 
-            <form className="space-y-4">
+            {/* <form className="space-y-4">
               <div>
                 <label className="block mb-1 font-medium">Student Name</label>
                 <input
@@ -88,7 +98,11 @@ export default function StudentFormModal({ onClose }) {
 
               <div>
                 <label className="block mb-1 font-medium">Department</label>
-                <select className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:border-blue-500">
+                <select
+                  name="department"
+                  onChange={handleChange}
+                  className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:border-blue-500"
+                >
                   <option value="">Select Department</option>
 
                   {departments.map((department) => (
@@ -101,7 +115,11 @@ export default function StudentFormModal({ onClose }) {
 
               <div>
                 <label className="block mb-1 font-medium">Year</label>
-                <select className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:border-blue-500">
+                <select
+                  name="year"
+                  onChange={handleChange}
+                  className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:border-blue-500"
+                >
                   <option value="">Select Year</option>
 
                   {years.map((year) => (
@@ -112,14 +130,58 @@ export default function StudentFormModal({ onClose }) {
                 </select>
               </div>
 
+              {mutate.isError && (
+                <span className="text-red-400">Something went wrong</span>
+              )}
+
               <button
                 type="button"
-                className="w-full bg-blue-600 text-white rounded-lg p-3 hover:bg-blue-700 transition"
-                onClick={() => createStudent()}
+                className="w-full bg-blue-600 text-white rounded-lg p-3 hover:bg-blue-700 transition flex justify-center items-center"
+                onClick={() =>
+                  mutate.mutate(formData, {
+                    onSuccess: async () => {
+                      await queryClient.invalidateQueries({
+                        queryKey: ["students"],
+                      });
+                    },
+                    onError: () => {},
+                  })
+                }
+                disabled={mutate.isPending}
               >
-                Add Student
+                Add Student {mutate.isPending && <PiSpinner />}
               </button>
-            </form>
+            </form> */}
+
+            <Form layout="vertical" onFinish={handleFormSubmit}>
+              <FormItem
+                name={"name"}
+                label="Student Name"
+                rules={[
+                  { required: true, message: "Plaese Enter Student Name" },
+                ]}
+              >
+                <Input placeholder="Enter Student Name " />
+              </FormItem>
+
+              <FormItem
+                label="Student Email"
+                name={"email"}
+                rules={[
+                  { required: true, message: "Plaese Enter Student Email" },
+                ]}
+              >
+                <Input placeholder="Enter Student Email " />
+              </FormItem>
+
+              <FormItem label="Student Phone">
+                <Input placeholder="Enter Student Phone " />
+              </FormItem>
+
+              <Button className="w-full!" type="primary" htmlType="submit">
+                Submit{" "}
+              </Button>
+            </Form>
           </div>
         </section>
       </div>

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import Table from "./Table";
+import TableClinet from "./TableClinet";
 import StudentFormModal from "./StudentFormModal";
 import axios from "axios";
 import { useEffect } from "react";
@@ -23,7 +23,7 @@ export default function Students() {
       </div>
       {/* Body content */}
       <div className="mt-4">
-        <Table />
+        <TableClinet />
       </div>
 
       {isOpen && <StudentFormModal onClose={() => setIsOpen(false)} />}

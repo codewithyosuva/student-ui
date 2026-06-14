@@ -2,6 +2,9 @@ import axios from "axios";
 import React from "react";
 import { useEffect } from "react";
 import { useState } from "react";
+import api from "../../lib";
+import { useQuery } from "@tanstack/react-query";
+import { Table } from "antd";
 
 const courses = [
   "React JS",
@@ -13,20 +16,44 @@ const courses = [
   "Full Stack Development",
 ];
 
-export default function Table() {
-  const [data, setData] = useState([]);
+export default function TableClinet() {
+  const columns = [
+    {
+      title: "Name",
+      dataIndex: "name",
+      key: "name",
+    },
+    {
+      title: "Email",
+      dataIndex: "email",
+      key: "email",
+    },
+    {
+      title: "Phone",
+      dataIndex: "phone",
+      key: "phone",
+      render: (phone) => {
+        return <span className="text-red-400">{phone}</span>
+      },
+    },
+  ];
 
-  useEffect(() => {
-    const getData = async () => {
-      try {
-        const response = await axios.get("http://localhost:3000/students/get");
-        setData(response.data);
-      } catch (error) {
-        console.error(error);
-      }
-    };
-    getData();
-  }, []);
+  const [data1, setData] = useState([]);
+
+  const { isPending, error, data } = useQuery({
+    queryKey: ["students"],
+    queryFn: async () => {
+      const response = await api.get("/students/get");
+      return response.data;
+    },
+  });
+
+  if (isPending) {
+    return <h2>page is loading</h2>;
+  }
+  if (error) {
+    return <h2>something went wrong</h2>;
+  }
 
   return (
     <section>
@@ -47,7 +74,7 @@ export default function Table() {
       </div>
 
       <div className="mt-4 bg-white border border-blue-100 rounded-xl overflow-hidden p-4">
-        <table className="w-full">
+        {/* <table className="w-full">
           <thead>
             <tr className="bg-gray-100 text-left">
               <th className="p-3">ID</th>
@@ -71,7 +98,8 @@ export default function Table() {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table> */}
+        <Table dataSource={data} columns={columns} />;
       </div>
     </section>
   );
