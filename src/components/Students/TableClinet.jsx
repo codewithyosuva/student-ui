@@ -17,6 +17,8 @@ const courses = [
 ];
 
 export default function TableClinet() {
+  const [search, setSearch] = useState("");
+
   const columns = [
     {
       title: "Name",
@@ -33,24 +35,22 @@ export default function TableClinet() {
       dataIndex: "phone",
       key: "phone",
       render: (phone) => {
-        return <span className="text-red-400">{phone}</span>
+        return <span className="text-red-400">{phone}</span>;
       },
     },
   ];
 
-  const [data1, setData] = useState([]);
-
-  const { isPending, error, data } = useQuery({
-    queryKey: ["students"],
+  const {  error, data, isLoading } = useQuery({
+    queryKey: ["students", search],
     queryFn: async () => {
-      const response = await api.get("/students/get");
+      const response = await api.get("/students/get", {
+        params: {
+          search,
+        },
+      });
       return response.data;
     },
   });
-
-  if (isPending) {
-    return <h2>page is loading</h2>;
-  }
   if (error) {
     return <h2>something went wrong</h2>;
   }
@@ -61,6 +61,10 @@ export default function TableClinet() {
         <input
           placeholder="search students by name..."
           className="outline-0 border border-blue-100 w-full rounded p-2 flex-4"
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value.trim().toLocaleLowerCase());
+          }}
         />
         <select className="outline-0 border border-blue-100 w-full rounded p-2 flex-1">
           <option value="">Select Course</option>
@@ -74,32 +78,7 @@ export default function TableClinet() {
       </div>
 
       <div className="mt-4 bg-white border border-blue-100 rounded-xl overflow-hidden p-4">
-        {/* <table className="w-full">
-          <thead>
-            <tr className="bg-gray-100 text-left">
-              <th className="p-3">ID</th>
-              <th className="p-3">Name</th>
-              <th className="p-3">Email</th>
-              <th className="p-3">Phone</th>
-              <th className="p-3">Department</th>
-              <th className="p-3">Year</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {data.map((student) => (
-              <tr key={student.id} className="border-t border-gray-100">
-                <td className="p-3">{student.id}</td>
-                <td className="p-3">{student.name}</td>
-                <td className="p-3">{student.email}</td>
-                <td className="p-3">{student.phone}</td>
-                <td className="p-3">{student.department}</td>
-                <td className="p-3">{student.year}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table> */}
-        <Table dataSource={data} columns={columns} />;
+        <Table dataSource={data} columns={columns} loading={isLoading} />
       </div>
     </section>
   );

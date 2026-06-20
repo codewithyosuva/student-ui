@@ -7,8 +7,6 @@ import { useEffect } from "react";
 export default function Students() {
   const [isOpen, setIsOpen] = useState(false);
 
-
-
   return (
     <section className="p-4">
       {/* headings */}

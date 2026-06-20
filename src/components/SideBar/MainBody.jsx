@@ -18,6 +18,11 @@ const menu = [
     url: "/dashboard/teachers",
     icon: <PiUsers />,
   },
+   {
+    label: "Users",
+    url: "/dashboard/users",
+    icon: <PiUsers />,
+  },
 ];
 
 export default function MainBody() {
